@@ -8,3 +8,5 @@ src/__pycache__/
 
 data/*.traineddata
 models/faiss.index
+
+models/features.pt
