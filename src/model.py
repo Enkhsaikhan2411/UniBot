@@ -1,11 +1,8 @@
-
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
-from rag import search_documents
+from src.rag import search_documents
 
-# -----------------------------
 # MODEL CONFIGURATION
-# -----------------------------
 
 MODEL_NAME = "Qwen/Qwen2.5-0.5B-Instruct"
 
@@ -27,11 +24,7 @@ model.eval()
 print("\nUniBot бэлэн боллоо!")
 
 
-# -----------------------------
 # RETRIEVAL
-# -----------------------------
-
-
 
 def retrieve_context(question):
     results = search_documents(question, top_k=3)
@@ -46,18 +39,15 @@ def retrieve_context(question):
 
     document_id = best_result.get("id")
 
-    # Ижил баримтын олдсон chunk-үүдийг сонгоно.
     related_results = [
         result for result in results
         if result.get("id") == document_id
     ]
 
-    # Эх баримтын дарааллаар эрэмбэлнэ.
     related_results.sort(
         key=lambda x: x.get("start_position", 0)
     )
 
-    # Overlap хэсгүүдийг давхардуулахгүй нэгтгэнэ.
     context = ""
 
     for result in related_results:
@@ -72,10 +62,7 @@ def retrieve_context(question):
     return context, [best_result]
 
 
-
-# -----------------------------
 # LLM GENERATION
-# -----------------------------
 
 def generate_answer(question, context):
     system_prompt = """
@@ -86,7 +73,7 @@ def generate_answer(question, context):
 2. Товч бөгөөд ойлгомжтой бич.
 3. Өгөгдсөн мэдээлэлд байхгүй баримтыг зохиож болохгүй.
 4. Мэдээлэл хүрэлцэхгүй бол тодорхой хэл.
-5. 2-3 өгүүлбэрээс хэтрүүлэхгүй байхыг хичээ.
+5. 2-3 өгүүлбэрээр хариулахыг хичээ.
 """
 
     user_prompt = f"""
@@ -139,10 +126,7 @@ def generate_answer(question, context):
     return answer
 
 
-# -----------------------------
 # MAIN CHAT FUNCTION
-# -----------------------------
-
 
 def ask_unibot(question):
     context, sources = retrieve_context(question)
@@ -154,10 +138,8 @@ def ask_unibot(question):
             []
         )
 
-    # LLM-ээр хариулт үүсгэх оролдлого
     generated_answer = generate_answer(question, context)
 
-    # Найдвартай эх сурвалжийн мэдээллийг үндсэн хариулт болгоно.
     answer = (
         "Мэдээллийн сангаас олдсон мэдээлэл:\n\n"
         + context
@@ -166,10 +148,7 @@ def ask_unibot(question):
     return answer, sources
 
 
-
-# -----------------------------
 # CHAT INTERFACE
-# -----------------------------
 
 if __name__ == "__main__":
 

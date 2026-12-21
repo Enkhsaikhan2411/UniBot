@@ -5,3 +5,6 @@ __pycache__/
 .cache/
 src/__pycache__/
 .git_backup/
+
+data/*.traineddata
+models/faiss.index
